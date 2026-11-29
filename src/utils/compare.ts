@@ -81,6 +81,14 @@ export function buildDiscrepancies(
       actual: `签发 ${passport.issueDate} / 到期 ${passport.expiryDate}`,
       hint: '这张通行证的签发日期比到期日期还晚，日期本身就对不上。',
     })
+  } else if (passport.issueDate > CURRENT_DATE) {
+    // 排除「日期倒置」后单独判断：签发日期在今天之后，这份证件此刻根本还没签发出来
+    list.push({
+      field: '签发',
+      expected: `签发日期不晚于今日 ${CURRENT_DATE}`,
+      actual: `签发 ${passport.issueDate}（晚于今日）`,
+      hint: '通行证的签发日期在今天之后——今天不可能用上一份还没签发的证件。',
+    })
   }
 
   // 许可时效：到期日期早于今日，属于逾期入境

@@ -5,7 +5,7 @@
 
 export const APP_TITLE = '这不是我的干员'
 export const APP_SUBTITLE = 'RHODES ISLAND · BORDER INSPECTION'
-export const APP_VERSION = 'v1.3'
+export const APP_VERSION = 'v1.4'
 export const ISSUER_LINE = 'RHODES ISLAND'
 
 export const ACTION_LABEL = {

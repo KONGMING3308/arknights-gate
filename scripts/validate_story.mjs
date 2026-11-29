@@ -154,6 +154,8 @@ for (const a of applicants) {
   if (dStatus !== 'active') checks.push('档案状态')
   if (a.dialogueConflict) checks.push('言行')
   if (issueDate && expiryDate && issueDate >= expiryDate) checks.push('日期倒置')
+  // 签发日期晚于游戏今日：证件此刻尚未签发（日期倒置时只算倒置，不重复计）
+  else if (issueDate && currentDate && issueDate > currentDate) checks.push('签发晚于今日')
 
   const row = [
     a.day,
@@ -206,6 +208,17 @@ for (const a of applicants) {
 
 console.log('\n统计：申请人', applicants.length, '| 通行证', Object.keys(passports).length, '| 档案', Object.keys(dossiers).length)
 console.log('入侵者', applicants.filter((a) => a.kind === 'impostor').length)
+
+// ---- 数据自洽：不得有「签发日期晚于今日」的证件（日期倒置者按倒置计） ----
+const futureIssue = []
+for (const a of applicants) {
+  const p = passports[a.id]
+  if (!p) continue
+  const iss = pick(p, /issueDate: '([^']+)'/)
+  const exp = pick(p, /expiryDate: '([^']+)'/)
+  if (iss && exp && currentDate && iss > currentDate && iss < exp) futureIssue.push(a.codeName)
+}
+if (futureIssue.length) problems.push(`签发日期晚于今日（${currentDate}）：${futureIssue.join('、')}`)
 console.log('当前日期', currentDate, '| 许可过期注入', expired.length, '（运行时覆盖，表格未含）| 双重错误', doubleIds.length, '（运行时叠加照片破绽）')
 console.log(notes.length ? '\n新机制样本：\n- ' + notes.join('\n- ') : '')
 console.log(problems.length ? '\n问题：\n- ' + problems.join('\n- ') : '\n全部通过：入侵者均有可检出破绽，正常干员均无破绽。')
