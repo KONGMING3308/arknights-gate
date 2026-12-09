@@ -30,7 +30,7 @@ export function buildDiscrepancies(
       field: '担保人',
       expected: '在册干员',
       actual: `${applicant.recommender}（名录查无此人）`,
-      hint: '担保人不在本舰在册名录里，派遣函随之失效。',
+      hint: '本舰在册名录里没有这位担保人，派遣函作废。',
     })
   }
 
@@ -41,35 +41,35 @@ export function buildDiscrepancies(
       field: '印章',
       expected: dossier.requiredSeal,
       actual: '缺失',
-      hint: '通行证上根本没有入境章。',
+      hint: '通行证上是空的，没盖入境章。',
     })
   } else if (sealId === 'smudged') {
     list.push({
       field: '印章',
       expected: dossier.requiredSeal,
       actual: '污损，无法辨认',
-      hint: '印章糊成一团，看不出是哪个机构盖的。',
+      hint: '章面糊成一团，认不出哪边盖的。',
     })
   } else if (sealId === 'wrong_dept') {
     list.push({
       field: '印章',
       expected: dossier.requiredSeal,
       actual: '罗德岛后勤部',
-      hint: '章上的机构名是「后勤部」，不是人事部。',
+      hint: '盖的是「后勤部」的章，不是人事部。',
     })
   } else if (sealId === 'foreign') {
     list.push({
       field: '印章',
       expected: dossier.requiredSeal,
       actual: '其他机构',
-      hint: '这枚章根本不属于罗德岛。',
+      hint: '这枚章压根不是罗德岛的。',
     })
   } else if (sealId === 'fake') {
     list.push({
       field: '印章',
       expected: dossier.requiredSeal,
       actual: '形制不符',
-      hint: '章上机构名没错，但边框、字距、中心纹样都与本舰标准章不同。',
+      hint: '字样看着对，但边框、字距和中央纹样全对不上样张。',
     })
   }
 
@@ -79,7 +79,7 @@ export function buildDiscrepancies(
       field: '日期',
       expected: '签发日期早于到期日期',
       actual: `签发 ${passport.issueDate} / 到期 ${passport.expiryDate}`,
-      hint: '这张通行证的签发日期比到期日期还晚，日期本身就对不上。',
+      hint: '签发日比到期日还晚，日期印反了。',
     })
   } else if (passport.issueDate > CURRENT_DATE) {
     // 排除「日期倒置」后单独判断：签发日期在今天之后，这份证件此刻根本还没签发出来
@@ -87,7 +87,7 @@ export function buildDiscrepancies(
       field: '签发',
       expected: `签发日期不晚于今日 ${CURRENT_DATE}`,
       actual: `签发 ${passport.issueDate}（晚于今日）`,
-      hint: '通行证的签发日期在今天之后——今天不可能用上一份还没签发的证件。',
+      hint: '签发日期在今天之后，证件这时候还没开出来。',
     })
   }
 
@@ -97,7 +97,7 @@ export function buildDiscrepancies(
       field: '有效期',
       expected: `有效至 ${CURRENT_DATE} 之后`,
       actual: `已于 ${passport.expiryDate} 到期`,
-      hint: '通行证的有效期已经过了，持证人今天入境属于逾期。',
+      hint: '早就过了有效期，这张通行证已经作废。',
     })
   }
 
@@ -107,8 +107,8 @@ export function buildDiscrepancies(
       expected: dossier.number,
       actual: passport.number,
       hint: dossier.note
-        ? '编号与档案不一致——但档案里有换发备注，先去读备注再决定。'
-        : '通行证编号与档案编号对不上，档案里也没有换发记录。',
+        ? '号对不上，但底档有换发备注，先看备注再落章。'
+        : '通行证号和底档不一致，也没有换发记录。',
     })
   }
 
@@ -117,7 +117,7 @@ export function buildDiscrepancies(
       field: '姓名',
       expected: dossier.codeName,
       actual: passport.holderName,
-      hint: '通行证上的姓名不是档案在册的人。',
+      hint: '证上写的代号跟底档不是同一个人。',
     })
   }
 
@@ -126,7 +126,7 @@ export function buildDiscrepancies(
       field: '照片',
       expected: '与在册档案照片一致',
       actual: '本人与照片不符',
-      hint: '通行证照片与本人对不上。',
+      hint: '证件照和站在窗口外面的人对不上。',
     })
   }
 
@@ -135,7 +135,7 @@ export function buildDiscrepancies(
       field: '职业',
       expected: dossier.occupation,
       actual: applicant.occupation,
-      hint: '本人申报的职业与档案在册职业不一致。',
+      hint: '自报职业和底档登记的职能对不上。',
     })
   }
 
@@ -144,7 +144,7 @@ export function buildDiscrepancies(
       field: '档案状态',
       expected: '在册',
       actual: '查无此人',
-      hint: '人事档案里没有这个人。',
+      hint: '人事底档里根本没建过这份档案。',
     })
   }
 
@@ -153,7 +153,7 @@ export function buildDiscrepancies(
       field: '档案状态',
       expected: '在册',
       actual: '已注销',
-      hint: '该干员档案已注销，不应再以本人身份入境。',
+      hint: '这份档案已经注销，持证人不能再以此身份入舰。',
     })
   }
 
@@ -163,7 +163,7 @@ export function buildDiscrepancies(
       field: '言行',
       expected: '与证件一致',
       actual: applicant.dialogueConflict,
-      hint: '他的说法与证件对不上。',
+      hint: '嘴上说的和纸上写的不一致。',
     })
   }
 
